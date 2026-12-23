@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:where_is_it/database/database.dart';
 
 void main(List<String> args) async{
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await initializeDatabase();
+
   runApp(MyApp());
 }
 
