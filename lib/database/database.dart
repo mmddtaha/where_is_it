@@ -1,7 +1,7 @@
 import 'package:where_is_it/database/database_request.dart';
 import 'package:where_is_it/database/entities/thing.dart';
 
-import '../objectbox.g.dart';
+import 'package:where_is_it/objectbox.g.dart';
 class Database {
 
   static late final Store store;
@@ -9,7 +9,7 @@ class Database {
 
   static bool initialized = false;
 
-  static Future<DatabaseRequest> initializeDatabase() async{
+  static Future<DatabaseRequest> initialize() async{
     if(initialized){
       return DatabaseRequestSuccess();
     }

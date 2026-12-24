@@ -23,22 +23,25 @@ class _MainPageState extends State<MainPage> {
           centerTitle: true,
           backgroundColor: Colors.white.withValues(alpha: 0.0),
         ),
-        body: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
-            child: Builder(
-              builder: (context) {
-                if(things.isEmpty) return Center(child: Text(getString(Strings.empty, widget.language)),);
-                return ListView.builder(
-                  itemCount: things.length,
-                  itemBuilder: (context, index) {
-                    return ListTile(
-                      title: Text(things[index].name),
-                      subtitle: Text("${getString(Strings.inn, widget.language)}: ${things[index].place}"),
-                    );
-                  },
-                );
-              }
-            )
+        body: Directionality(
+            textDirection: widget.language == Language.persian ? TextDirection.rtl : TextDirection.ltr,
+          child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
+              child: Builder(
+                builder: (context) {
+                  if(things.isEmpty) return Center(child: Text(getString(Strings.empty, widget.language)),);
+                  return ListView.builder(
+                    itemCount: things.length,
+                    itemBuilder: (context, index) {
+                      return ListTile(
+                        title: Text(things[index].name),
+                        subtitle: Text("${getString(Strings.inn, widget.language)}: ${things[index].place}"),
+                      );
+                    },
+                  );
+                }
+              )
+          ),
         ),
         floatingActionButton: FloatingActionButton(
           onPressed: () => _showCreateDialog(context, widget.language, () => setState((){}),),

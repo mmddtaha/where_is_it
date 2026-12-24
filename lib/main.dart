@@ -6,7 +6,7 @@ import 'package:where_is_it/pages/main_page.dart';
 void main(List<String> args) async{
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Database.initializeDatabase();
+  await Database.initialize();
 
   runApp(MyApp());
 }
@@ -18,7 +18,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Directionality(textDirection: language == Language.persian ? TextDirection.rtl : TextDirection.ltr, child: MainPage(language: language)),
+      home: MainPage(language: language),
     );
   }
 }
