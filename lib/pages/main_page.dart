@@ -14,7 +14,7 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   @override
   Widget build(BuildContext context) {
-    DatabaseRequest thingsRequest = getAllThings();
+    DatabaseRequest thingsRequest = Database.getAllThings();
     if(thingsRequest is DatabaseRequestSuccess){
       List<Thing> things = thingsRequest.data;
       return Scaffold(
@@ -186,7 +186,7 @@ void _showCreateDialog(BuildContext context, Language language, Function callbac
                         placeError = null;
                       });
 
-                      DatabaseRequest putRequest = putThing(Thing(
+                      DatabaseRequest putRequest = Database.putThing(Thing(
                         name: name,
                         place: place,
                         description: description.isEmpty ? null : description

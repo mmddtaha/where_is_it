@@ -6,7 +6,7 @@ import 'package:where_is_it/pages/main_page.dart';
 void main(List<String> args) async{
   WidgetsFlutterBinding.ensureInitialized();
 
-  await initializeDatabase();
+  await Database.initializeDatabase();
 
   runApp(MyApp());
 }
