@@ -8,6 +8,7 @@ import 'package:where_is_it/database/entities/thing.dart';
 class MainPage extends StatefulWidget {
   const MainPage({super.key, required this.language});
 
+  // Gets language of this app
   final Language language;
 
   @override
@@ -17,6 +18,7 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   @override
   Widget build(BuildContext context) {
+    // the Database is not Future yet, after future change DatabaseRequest to Future<DatabaseRequest> with async
     DatabaseRequest thingsRequest = Database.getAllThings();
     if (thingsRequest is DatabaseRequestSuccess) {
       List<Thing> things = thingsRequest.data;
@@ -33,6 +35,7 @@ class _MainPageState extends State<MainPage> {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
             child: Builder(
+              // I used Builder instead of things.isEmpty ? Widget : Widget.
               builder: (context) {
                 if (things.isEmpty) {
                   return Center(
@@ -64,7 +67,7 @@ class _MainPageState extends State<MainPage> {
         ),
       );
     }
-    return Text('error');
+    return Text('error ${(thingsRequest as DatabaseRequestFailed).errorMessage}');
   }
 }
 
@@ -201,8 +204,6 @@ void _showCreateDialog(
                 builder: (context) {
                   return FilledButton(
                     onPressed:addButtonIsLoading.value ? null : () async{
-                      //Loading starts
-                      addButtonIsLoading.value = true;
                       String name = nameController.text.trim();
                       String place = placeController.text.trim();
                       String description = descriptionController.text.trim();
@@ -227,7 +228,8 @@ void _showCreateDialog(
                       }
                       nameErrorSignal.value = null;
                       placeErrorSignal.value = null;
-
+                      //Loading starts
+                      addButtonIsLoading.value = true;
                       DatabaseRequest putRequest = Database.putThing(
                         Thing(
                           name: name,

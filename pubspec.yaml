@@ -57,6 +57,10 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  fonts:
+    - family: estedad_medium
+      fonts:
+        - asset: assets/fonts/estedad_medium.ttf
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
