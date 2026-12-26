@@ -34,10 +34,11 @@ class _MainPageState extends State<MainPage> {
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 5),
             child: Builder(
               builder: (context) {
-                if (things.isEmpty)
+                if (things.isEmpty) {
                   return Center(
                     child: Text(getString(Strings.empty, widget.language)),
                   );
+                }
                 return ListView.builder(
                   itemCount: things.length,
                   itemBuilder: (context, index) {
@@ -72,6 +73,8 @@ void _showCreateDialog(
   Language language,
   VoidCallback callback,
 ) {
+
+  //TextFields
   final nameController = TextEditingController();
   final nameFocus = FocusNode();
   final nameErrorSignal = Signal<String?>(null);
@@ -84,6 +87,8 @@ void _showCreateDialog(
   final descriptionFocus = FocusNode();
   final descriptionErrorSignal = Signal<String?>(null);
 
+  // Buttons
+  final addButtonIsLoading = Signal<bool>(false);
   void _dispose(){
     nameErrorSignal.dispose();
     placeErrorSignal.dispose();
@@ -192,52 +197,59 @@ void _showCreateDialog(
                 },
                 child: Text(getString(Strings.cancel, language)),
               ),
-              FilledButton(
-                onPressed: () {
-                  String name = nameController.text.trim();
-                  String place = placeController.text.trim();
-                  String description = descriptionController.text.trim();
-                  if (name.isEmpty || place.isEmpty) {
-                    if (name.isEmpty) {
-                      nameErrorSignal.value = getString(
-                        Strings.required,
-                        language,
-                      );
-                    } else {
+              SignalBuilder(
+                builder: (context) {
+                  return FilledButton(
+                    onPressed:addButtonIsLoading.value ? null : () async{
+                      //Loading starts
+                      addButtonIsLoading.value = true;
+                      String name = nameController.text.trim();
+                      String place = placeController.text.trim();
+                      String description = descriptionController.text.trim();
+                      if (name.isEmpty || place.isEmpty) {
+                        if (name.isEmpty) {
+                          nameErrorSignal.value = getString(
+                            Strings.required,
+                            language,
+                          );
+                        } else {
+                          nameErrorSignal.value = null;
+                        }
+                        if (place.isEmpty) {
+                          placeErrorSignal.value = getString(
+                            Strings.required,
+                            language,
+                          );
+                        } else {
+                          placeErrorSignal.value = null;
+                        }
+                        return;
+                      }
                       nameErrorSignal.value = null;
-                    }
-                    if (place.isEmpty) {
-                      placeErrorSignal.value = getString(
-                        Strings.required,
-                        language,
-                      );
-                    } else {
                       placeErrorSignal.value = null;
-                    }
-                    return;
-                  }
-                  nameErrorSignal.value = null;
-                  placeErrorSignal.value = null;
 
-                  DatabaseRequest putRequest = Database.putThing(
-                    Thing(
-                      name: name,
-                      place: place,
-                      description: description.isEmpty ? null : description,
-                    ),
+                      DatabaseRequest putRequest = Database.putThing(
+                        Thing(
+                          name: name,
+                          place: place,
+                          description: description.isEmpty ? null : description,
+                        ),
+                      );
+                      if (putRequest is DatabaseRequestSuccess) {
+                        _dispose();
+                        Navigator.pop(dialogContext);
+                        callback();
+                      } else if (putRequest is DatabaseRequestFailed) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(putRequest.errorMessage)),
+                        );
+                      }
+                      // Loading ends
+                      addButtonIsLoading.value = false;
+                    },
+                    child: addButtonIsLoading.value ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator()) : Text(getString(Strings.add, language)),
                   );
-
-                  if (putRequest is DatabaseRequestSuccess) {
-                    _dispose();
-                    Navigator.pop(dialogContext);
-                    callback();
-                  } else if (putRequest is DatabaseRequestFailed) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(putRequest.errorMessage)),
-                    );
-                  }
-                },
-                child: Text(getString(Strings.add, language)),
+                }
               ),
             ],
           ),
